@@ -15,6 +15,32 @@ interface ConfettiParticle {
   color: string;
   rotation: number;
   rotSpeed: number;
+  shape: 'paper' | 'bolt' | 'pow';
+}
+
+const BOLT = [
+  [0.2, -1],
+  [-0.6, 0.15],
+  [-0.05, 0.15],
+  [-0.25, 1],
+  [0.6, -0.25],
+  [0.05, -0.25],
+];
+
+/** Fills a comic lightning bolt or a spiky "pow" burst centred on the origin. */
+function fillComicShape(ctx: CanvasRenderingContext2D, shape: 'bolt' | 'pow', size: number) {
+  ctx.beginPath();
+  if (shape === 'bolt') {
+    BOLT.forEach(([x, y]) => ctx.lineTo(x * size, y * size));
+  } else {
+    for (let i = 0; i < 16; i++) {
+      const radius = i % 2 ? size * 0.55 : size;
+      const angle = (i / 16) * Math.PI * 2;
+      ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+  }
+  ctx.closePath();
+  ctx.fill();
 }
 
 export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({ burstTrigger }) => {
@@ -33,6 +59,7 @@ export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({ burstTrigger }) 
     for (let i = 0; i < 100; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = 2 + Math.random() * 8.5;
+      const shape = i % 3 === 0 ? 'bolt' : i % 3 === 1 ? 'pow' : 'paper';
       particlesRef.current.push({
         x: cx,
         y: cy,
@@ -40,7 +67,8 @@ export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({ burstTrigger }) 
         vy: Math.sin(angle) * speed - 1.8,
         life: 0,
         maxLife: 60 + Math.random() * 45,
-        size: 3.5 + Math.random() * 4.5,
+        size: shape === 'paper' ? 3.5 + Math.random() * 4.5 : 8 + Math.random() * 8,
+        shape,
         color: colors[Math.floor(Math.random() * colors.length)],
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.25,
@@ -82,7 +110,11 @@ export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({ burstTrigger }) 
           ctx.rotate(p.rotation);
           ctx.fillStyle = p.color;
           ctx.globalAlpha = 1 - progress;
-          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          if (p.shape === 'paper') {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            fillComicShape(ctx, p.shape, p.size);
+          }
           ctx.restore();
 
           active.push(p);

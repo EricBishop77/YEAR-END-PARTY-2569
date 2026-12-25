@@ -228,10 +228,25 @@ export const DreamCharacter: React.FC<{ id: DreamCharacterId; className?: string
   );
 };
 
-const LINEUP: DreamCharacterId[] = [
+export const DREAM_CAST: DreamCharacterId[] = [
   'hero', 'doctor', 'chef', 'firefighter', 'princess', 'engineer',
   'heroine', 'pilot', 'artist', 'wizard', 'rocker', 'pirate',
 ];
+
+export const DREAM_NAMES: Record<DreamCharacterId, { th: string; en: string }> = {
+  hero: { th: 'ซูเปอร์ฮีโร่', en: 'Superhero' },
+  heroine: { th: 'ซูเปอร์ฮีโร่สาว', en: 'Superheroine' },
+  doctor: { th: 'คุณหมอ', en: 'Doctor' },
+  chef: { th: 'เชฟ', en: 'Chef' },
+  firefighter: { th: 'นักดับเพลิง', en: 'Firefighter' },
+  pilot: { th: 'นักบิน', en: 'Pilot' },
+  artist: { th: 'ศิลปิน', en: 'Artist' },
+  princess: { th: 'เจ้าหญิง', en: 'Princess' },
+  wizard: { th: 'พ่อมด', en: 'Wizard' },
+  pirate: { th: 'โจรสลัด', en: 'Pirate' },
+  engineer: { th: 'วิศวกร', en: 'Engineer' },
+  rocker: { th: 'ร็อกสตาร์', en: 'Rock Star' },
+};
 
 /** Characters standing on the top edge of whatever follows; phones show the first six. */
 export const DreamLineup: React.FC<{ compact?: boolean; className?: string }> = ({
@@ -242,7 +257,7 @@ export const DreamLineup: React.FC<{ compact?: boolean; className?: string }> = 
     className={`pointer-events-none flex items-end justify-between px-6 ${className}`}
     aria-hidden="true"
   >
-    {(compact ? LINEUP.slice(0, 6) : LINEUP).map((id, i) => (
+    {(compact ? DREAM_CAST.slice(0, 6) : DREAM_CAST).map((id, i) => (
       <DreamCharacter
         key={id}
         id={id}

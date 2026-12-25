@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkles, RotateCcw, Gift, Trophy, PackageOpen, Maximize2, Minimize2, X } from 'lucide-react';
+import { Zap, RotateCcw, Gift, Trophy, PackageOpen, Maximize2, Minimize2, X } from 'lucide-react';
 import {
   Participant,
   LanguageMode,
@@ -10,6 +10,7 @@ import {
   generateProphecy,
 } from '../utils/fateEngine';
 import { DreamBackdrop } from './DreamBackdrop';
+import { DreamCharacter, DREAM_CAST, DREAM_NAMES } from './DreamCharacters';
 import { celestialAudio } from '../utils/audio';
 
 interface AstrolabeStageProps {
@@ -40,6 +41,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
   const [isSpinning, setIsSpinning] = useState(false);
   const [highlightedIdx, setHighlightedIdx] = useState<number | null>(null);
   const [latestResult, setLatestResult] = useState<StageDrawRecord | null>(null);
+  const [castIdx, setCastIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -82,11 +84,13 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
 
     const winnerIdx = Math.floor(Math.random() * participants.length);
     const totalSteps = 22 + Math.floor(Math.random() * 10);
+    const castStart = Math.floor(Math.random() * DREAM_CAST.length);
     let currentStep = 0;
 
     const tick = () => {
       const idx = (currentStep + winnerIdx) % participants.length;
       setHighlightedIdx(idx);
+      setCastIdx((castStart + currentStep) % DREAM_CAST.length);
       celestialAudio.playTick(currentStep);
       currentStep++;
 
@@ -135,9 +139,9 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         'G Village × Security Pitch × Liberty Box — หมุนปุ๊บ ลุ้นปั๊บ รับของขวัญสุดเซอร์ไพรส์!',
       giftPlaceholder: 'ระบุชื่อของขวัญรอบนี้ (เว้นว่างได้)',
       removeLabel: 'นำผู้ได้รับรางวัลออกจากวงล้ออัตโนมัติ',
-      spinBtn: isSpinning ? 'กำลังเปิดกล่อง...' : 'เปิดกล่องรับโชค',
+      spinBtn: isSpinning ? 'กำลังแปลงร่าง...' : 'แปลงร่าง!',
       empty: 'กรุณาเพิ่มรายชื่อผู้ร่วมงานอย่างน้อย 1 คนในแผงด้านซ้าย',
-      revelation: 'ขอแสดงความยินดีกับผู้โชคดี!',
+      revelation: (name: string) => `แปลงร่างเป็น${name}!`,
       resonance: 'ดัชนีความปัง',
       giftTag: 'ของขวัญประจำรอบ',
       receivesFrom: 'ได้ของจาก',
@@ -156,9 +160,9 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         'G Village × Security Pitch × Liberty Box — Spin to spotlight tonight’s lucky winner!',
       giftPlaceholder: 'Optional gift or prize title for this round...',
       removeLabel: 'Remove winner from wheel automatically',
-      spinBtn: isSpinning ? 'Unboxing Luck...' : 'Spin & Unbox',
+      spinBtn: isSpinning ? 'Transforming...' : 'Transform!',
       empty: 'Add at least 1 participant on the left panel to begin.',
-      revelation: 'Congratulations to Our Lucky Winner!',
+      revelation: (name: string) => `Transformed into: ${name}!`,
       resonance: 'Cheer Score',
       giftTag: 'Prize for This Round',
       receivesFrom: 'gets the gift from',
@@ -179,7 +183,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 isolate z-50 flex flex-col items-center justify-center gap-6 overflow-y-auto bg-[#24104F] p-4 sm:p-8'
+          ? 'fixed inset-0 isolate z-50 flex flex-col items-center [justify-content:safe_center] gap-6 overflow-y-auto bg-[#24104F] p-4 sm:p-8'
           : 'relative flex flex-col items-center gap-6'
       }
     >
@@ -368,14 +372,24 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         <button
           onClick={startDraw}
           disabled={participants.length === 0 || isSpinning}
-          className="shimmer-btn group relative z-30 flex h-32 w-32 flex-col items-center justify-center rounded-full border-2 border-[#FFC83D] bg-gradient-to-b from-[#1B1464] via-[#120D45] to-[#0B091D] text-center shadow-[0_0_40px_rgba(110,123,255,0.4)] transition-all hover:scale-105 hover:border-white hover:shadow-[0_0_60px_rgba(255,200,61,0.6)] disabled:cursor-not-allowed disabled:opacity-45"
+          className={`shimmer-btn group relative z-30 flex h-32 w-32 flex-col items-center justify-center rounded-full border-2 border-[#FFC83D] bg-gradient-to-b from-[#1B1464] via-[#120D45] to-[#0B091D] text-center shadow-[0_0_40px_rgba(110,123,255,0.4)] transition-all hover:scale-105 hover:border-white hover:shadow-[0_0_60px_rgba(255,200,61,0.6)] disabled:cursor-not-allowed ${
+            isSpinning ? 'dream-charge' : 'disabled:opacity-45'
+          }`}
         >
-          <Sparkles
-            className={`mb-1.5 h-6 w-6 text-[#FFC83D] transition-transform duration-500 ${
-              isSpinning ? 'animate-spin' : 'group-hover:scale-110'
+          {isSpinning ? (
+            <DreamCharacter
+              key={castIdx}
+              id={DREAM_CAST[castIdx]}
+              className="dream-swap mb-0.5 h-20"
+            />
+          ) : (
+            <Zap className="mb-1 h-7 w-7 fill-[#FFC83D] text-[#FFC83D] transition-transform duration-500 group-hover:scale-110" />
+          )}
+          <span
+            className={`font-ceremonial px-2 leading-tight font-semibold text-white ${
+              isSpinning ? 'text-[10px]' : 'text-lg'
             }`}
-          />
-          <span className="font-ceremonial px-2 text-xs leading-tight font-semibold text-white">
+          >
             {t.spinBtn}
           </span>
         </button>
@@ -407,89 +421,120 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
               setLatestResult(null);
               setHighlightedIdx(null);
             }}
-            className="fixed inset-0 z-[55] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[55] flex overflow-y-auto bg-[#1A0B3C]/85 p-4 backdrop-blur-md"
           >
             <div
-              onClick={(e) => e.stopPropagation()}
-              className="glass-observatory animate-float-gentle relative w-full max-w-lg rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(255,200,61,0.35)] sm:p-8"
+              className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden"
+              aria-hidden="true"
             >
-              <button
-                onClick={() => {
-                  setLatestResult(null);
-                  setHighlightedIdx(null);
-                }}
-                aria-label="Close popup"
-                className="absolute top-4 right-4 rounded-full border border-white/15 bg-white/5 p-1.5 text-[#CFCBD8] transition hover:bg-white/15 hover:text-white"
+              <div className="dream-reveal-rays aspect-square w-[250vmax] shrink-0" />
+            </div>
+            <div className="dream-reveal-flash pointer-events-none fixed inset-0" aria-hidden="true" />
+
+            <div key={latestResult.id} className="relative m-auto w-full max-w-lg">
+              <div
+                className="pointer-events-none relative mx-auto -mb-1 h-28 w-52 sm:h-36"
+                aria-hidden="true"
               >
-                <X className="h-4 w-4" />
-              </button>
-
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC83D]/35 bg-[#1B1464]/70 px-3.5 py-1 text-xs font-medium tracking-wider text-[#FFE699] uppercase">
-                <Trophy className="h-3.5 w-3.5 text-[#FFC83D]" />
-                <span>{t.revelation}</span>
-              </div>
-
-              <div className="mt-5 flex items-center justify-center gap-3.5">
-                <img
-                  src={ORGANIZATIONS[latestResult.winner.org].logo}
-                  alt={latestResult.winner.constellation}
-                  className="h-14 w-14 rounded-2xl border border-white/25 object-cover shadow-lg"
+                <svg
+                  viewBox="60 60 280 280"
+                  className="dream-reveal-burst absolute top-1/2 left-1/2 -mt-28 -ml-28 h-56 w-56"
+                >
+                  <polygon
+                    points={COMIC_BURST}
+                    fill="#FF4D5A"
+                    stroke="#FFC83D"
+                    strokeWidth="7"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <DreamCharacter
+                  id={DREAM_CAST[castIdx]}
+                  className="dream-reveal-jump absolute inset-x-0 bottom-0 mx-auto h-full"
                 />
-                <div className="text-left">
-                  <h3 className="font-ceremonial text-3xl font-bold text-gold-gradient sm:text-4xl">
-                    {latestResult.winner.name}
-                  </h3>
-                  <p className="text-xs tracking-wider text-[#C7CEFF] uppercase">
-                    {t.orgLabel}: {latestResult.winner.constellation} • {t.resonance}{' '}
-                    {latestResult.prophecy.resonance}%
+              </div>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="glass-observatory dream-reveal-card relative w-full rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(255,200,61,0.35)] sm:p-8"
+              >
+                <button
+                  onClick={() => {
+                    setLatestResult(null);
+                    setHighlightedIdx(null);
+                  }}
+                  aria-label="Close popup"
+                  className="absolute top-4 right-4 rounded-full border border-white/15 bg-white/5 p-1.5 text-[#CFCBD8] transition hover:bg-white/15 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC83D]/35 bg-[#1B1464]/70 px-3.5 py-1 text-xs font-medium tracking-wider text-[#FFE699] uppercase">
+                  <Trophy className="h-3.5 w-3.5 text-[#FFC83D]" />
+                  <span>{t.revelation(DREAM_NAMES[DREAM_CAST[castIdx]][lang])}</span>
+                </div>
+
+                <div className="mt-5 flex items-center justify-center gap-3.5">
+                  <img
+                    src={ORGANIZATIONS[latestResult.winner.org].logo}
+                    alt={latestResult.winner.constellation}
+                    className="h-14 w-14 rounded-2xl border border-white/25 object-cover shadow-lg"
+                  />
+                  <div className="text-left">
+                    <h3 className="font-ceremonial text-3xl font-bold text-gold-gradient sm:text-4xl">
+                      {latestResult.winner.name}
+                    </h3>
+                    <p className="text-xs tracking-wider text-[#C7CEFF] uppercase">
+                      {t.orgLabel}: {latestResult.winner.constellation} • {t.resonance}{' '}
+                      {latestResult.prophecy.resonance}%
+                    </p>
+                  </div>
+                </div>
+
+                {drawnPos >= 0 && (
+                  <div className="mt-5 space-y-1.5 rounded-2xl border border-[#2BC4F3]/35 bg-[#2BC4F3]/10 px-4 py-3 text-base text-[#E2DFEB]">
+                    {settledLinks.length > 0 ? (
+                      settledLinks.map((l) => (
+                        <p key={l.record.id}>
+                          <strong className="text-white">{l.record.winner.name}</strong>{' '}
+                          {t.receivesFrom}{' '}
+                          <strong className="text-[#2BC4F3]">{l.receivesFrom?.name}</strong>
+                        </p>
+                      ))
+                    ) : (
+                      <p className="text-sm">{t.firstDrawn}</p>
+                    )}
+                  </div>
+                )}
+
+                {latestResult.giftName && (
+                  <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#D4B08C]/40 bg-[#8E735B]/25 px-4 py-2 text-sm text-[#FFF6D6]">
+                    <Gift className="h-4 w-4 text-[#FFC83D]" />
+                    <span>
+                      {t.giftTag}: <strong>{latestResult.giftName}</strong>
+                    </span>
+                  </div>
+                )}
+
+                <div className="mt-5 rounded-2xl border border-white/10 bg-[#0B091D]/75 p-4">
+                  <p className="font-ceremonial text-sm font-medium text-[#FFC83D]">
+                    {lang === 'th' ? latestResult.prophecy.archetypeTh : latestResult.prophecy.archetypeEn}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#E2DFEB]">
+                    “{lang === 'th' ? latestResult.prophecy.prophecyTh : latestResult.prophecy.prophecyEn}”
                   </p>
                 </div>
+
+                <button
+                  onClick={() => {
+                    setLatestResult(null);
+                    setHighlightedIdx(null);
+                  }}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#FFC83D]/45 bg-[#FFC83D]/20 px-6 py-2.5 text-xs font-semibold text-[#FFF6D6] transition hover:bg-[#FFC83D]/30"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{t.drawAgain}</span>
+                </button>
               </div>
-
-              {drawnPos >= 0 && (
-                <div className="mt-5 space-y-1.5 rounded-2xl border border-[#2BC4F3]/35 bg-[#2BC4F3]/10 px-4 py-3 text-base text-[#E2DFEB]">
-                  {settledLinks.length > 0 ? (
-                    settledLinks.map((l) => (
-                      <p key={l.record.id}>
-                        <strong className="text-white">{l.record.winner.name}</strong>{' '}
-                        {t.receivesFrom}{' '}
-                        <strong className="text-[#2BC4F3]">{l.receivesFrom?.name}</strong>
-                      </p>
-                    ))
-                  ) : (
-                    <p className="text-sm">{t.firstDrawn}</p>
-                  )}
-                </div>
-              )}
-
-              {latestResult.giftName && (
-                <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#D4B08C]/40 bg-[#8E735B]/25 px-4 py-2 text-sm text-[#FFF6D6]">
-                  <Gift className="h-4 w-4 text-[#FFC83D]" />
-                  <span>
-                    {t.giftTag}: <strong>{latestResult.giftName}</strong>
-                  </span>
-                </div>
-              )}
-
-              <div className="mt-5 rounded-2xl border border-white/10 bg-[#0B091D]/75 p-4">
-                <p className="font-ceremonial text-sm font-medium text-[#FFC83D]">
-                  {lang === 'th' ? latestResult.prophecy.archetypeTh : latestResult.prophecy.archetypeEn}
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#E2DFEB]">
-                  “{lang === 'th' ? latestResult.prophecy.prophecyTh : latestResult.prophecy.prophecyEn}”
-                </p>
-              </div>
-
-              <button
-                onClick={() => {
-                  setLatestResult(null);
-                  setHighlightedIdx(null);
-                }}
-                className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#FFC83D]/45 bg-[#FFC83D]/20 px-6 py-2.5 text-xs font-semibold text-[#FFF6D6] transition hover:bg-[#FFC83D]/30"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>{t.drawAgain}</span>
-              </button>
             </div>
           </div>,
           document.body

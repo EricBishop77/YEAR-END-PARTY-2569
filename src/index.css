@@ -103,8 +103,113 @@
   animation-delay: -1.6s;
 }
 
+/* Transformation: characters swap inside the button, then one leaps out */
+@keyframes dream-swap {
+  from {
+    transform: scale(0.72) rotate(-7deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.dream-swap {
+  animation: dream-swap 0.16s ease-out;
+}
+
+@keyframes dream-charge {
+  50% {
+    box-shadow: 0 0 70px 12px rgba(255, 200, 61, 0.75);
+  }
+}
+
+.dream-charge {
+  animation: dream-charge 0.8s ease-in-out infinite;
+}
+
+.dream-reveal-rays {
+  background: repeating-conic-gradient(rgba(255, 200, 61, 0.2) 0deg 8deg, transparent 8deg 16deg);
+  animation: spin-slow 40s linear infinite;
+}
+
+@keyframes dream-flash {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.dream-reveal-flash {
+  background: radial-gradient(circle, #fff6d6, #ffc83d);
+  opacity: 0;
+  animation: dream-flash 0.55s ease-out;
+}
+
+@keyframes dream-burst {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.dream-reveal-burst {
+  animation: dream-burst 0.5s ease-out;
+}
+
+@keyframes dream-jump {
+  from {
+    transform: translateY(85%) scale(0.5);
+  }
+  55% {
+    transform: translateY(-16%) scale(1.08, 1.14);
+  }
+  80% {
+    transform: scale(1.06, 0.93);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.dream-reveal-jump {
+  transform-origin: 50% 100%;
+  animation: dream-jump 0.75s ease-out;
+}
+
+@keyframes dream-card {
+  from {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+  }
+}
+
+.dream-reveal-card {
+  animation: dream-card 0.4s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .dream-bob {
+  .dream-bob,
+  .dream-swap,
+  .dream-charge,
+  .dream-reveal-rays,
+  .dream-reveal-flash,
+  .dream-reveal-burst,
+  .dream-reveal-jump,
+  .dream-reveal-card {
     animation: none;
   }
 }
