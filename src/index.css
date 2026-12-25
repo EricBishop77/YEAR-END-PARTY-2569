@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cinzel', 'Prompt', serif;
+    --font-serif-th: 'Noto Serif Thai', 'Prompt', serif;
+    --font-sans-th: 'Prompt', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans-th);
+    background-color: #0b091d;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(27, 20, 100, 0.55), transparent 48%),
+      radial-gradient(circle at 85% 20%, rgba(255, 77, 90, 0.14), transparent 42%),
+      radial-gradient(circle at 75% 85%, rgba(142, 115, 91, 0.22), transparent 48%);
+    color: #faf6f0;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ceremonial {
+  font-family: var(--font-serif-th);
+}
+
+/* Tri-Unity Gradient Text (G Village Amber + Liberty Kraft + White) */
+.text-gold-gradient {
+  display: inline-block;
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+  padding-bottom: 0.08em;
+  line-height: 1.35;
+  background: linear-gradient(135deg, #ffffff 0%, #ffc83d 45%, #c89d72 80%, #fff3c4 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Tri-Unity Glass Card */
+.glass-observatory {
+  background: linear-gradient(145deg, rgba(20, 16, 56, 0.84), rgba(11, 9, 29, 0.92));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 200, 61, 0.24);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-observatory-subtle {
+  background: rgba(18, 15, 48, 0.68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(200, 157, 114, 0.22);
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-reverse-slow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulse-aurora {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 52s linear infinite;
+}
+
+.animate-counter-spin-slow {
+  animation: spin-reverse-slow 52s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spin-reverse-slow 38s linear infinite;
+}
+
+.animate-spin-fast {
+  animation: spin-slow 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-counter-spin-fast {
+  animation: spin-reverse-slow 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-spin-reverse-fast {
+  animation: spin-reverse-slow 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-pulse-aurora {
+  animation: pulse-aurora 4.5s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.8s ease-in-out infinite;
+}
+
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+}
+
+.shimmer-btn:hover::after {
+  animation: shimmer-sweep 0.9s ease-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(11, 9, 29, 0.7);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 200, 61, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 200, 61, 0.55);
+}
