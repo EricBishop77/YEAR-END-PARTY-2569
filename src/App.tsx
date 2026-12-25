@@ -12,6 +12,8 @@ import {
   Copy,
   Check,
   Globe,
+  Gift,
+  RotateCcw,
 } from 'lucide-react';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
 import { AstrolabeStage } from './components/AstrolabeStage';
@@ -26,6 +28,7 @@ import {
   SecretSealPayload,
   OrgId,
   ORGANIZATIONS,
+  buildGiftChain,
   createParticipant,
   decodeSecretSeal,
 } from './utils/fateEngine';
@@ -159,12 +162,26 @@ export function App() {
     celestialAudio.playChime(1.15);
   };
 
+  const giftChain = buildGiftChain(chronicle, participants);
+
+  const handleResetChronicle = () => {
+    if (!window.confirm(t.resetConfirm)) return;
+    const drawn = giftChain.map((link) => link.record.winner);
+    setParticipants((prev) => [
+      ...prev,
+      ...drawn.filter((d) => !prev.some((p) => p.id === d.id)),
+    ]);
+    setChronicle([]);
+  };
+
   const handleCopyChronicle = () => {
-    const lines = chronicle.map(
-      (c, i) =>
-        `${i + 1}. [${c.timestamp}] ${c.winner.name} (${c.winner.constellation})${
-          c.giftName ? ` — ${c.giftName}` : ''
-        }`
+    const lines = giftChain.map(
+      ({ record, receivesFrom }, i) =>
+        `${i + 1}. ${record.winner.name} (${record.winner.constellation}) ← ${
+          receivesFrom
+            ? `${t.receivesFrom} ${receivesFrom.name} (${receivesFrom.constellation})`
+            : t.waitingNext
+        }${record.giftName ? ` — ${record.giftName}` : ''}`
     );
     navigator.clipboard.writeText(`${eventTitle}\n${lines.join('\n')}`);
     setCopiedChronicle(true);
@@ -205,6 +222,12 @@ export function App() {
       chronicleEmpty: 'ยังไม่มีประวัติการสุ่มในงานนี้',
       copyLog: 'คัดลอกผล',
       copied: 'คัดลอกแล้ว',
+      chainRule: 'แต่ละคนได้ของจากคนที่สุ่มเจอถัดไป และคนสุดท้ายได้ของจากคนแรก',
+      receivesFrom: 'ได้ของจาก',
+      waitingNext: 'รอสุ่มคนถัดไป',
+      closesLoop: 'ครบวง',
+      reset: 'เริ่มใหม่',
+      resetConfirm: 'ล้างบันทึกผลทั้งหมด และนำทุกคนที่สุ่มไปแล้วกลับเข้าวงล้อ?',
     },
     en: {
       brandSub: 'Tri-Unity Gift Exchange',
@@ -222,6 +245,12 @@ export function App() {
       chronicleEmpty: 'No winners drawn in this session yet.',
       copyLog: 'Copy List',
       copied: 'Copied',
+      chainRule: 'Each person gets the gift of the next name drawn; the last gets the first person’s gift.',
+      receivesFrom: 'Gets gift from',
+      waitingNext: 'Waiting for the next draw',
+      closesLoop: 'Loop complete',
+      reset: 'Restart',
+      resetConfirm: 'Clear all results and return everyone already drawn to the wheel?',
     },
   }[lang];
 
@@ -477,48 +506,82 @@ export function App() {
                 </h2>
               </div>
               {chronicle.length > 0 && (
-                <button
-                  onClick={handleCopyChronicle}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-[#CFCBD8] hover:border-[#FFC83D]/45 hover:text-white"
-                >
-                  {copiedChronicle ? (
-                    <>
-                      <Check className="h-3 w-3 text-[#A8E038]" />
-                      <span>{t.copied}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" />
-                      <span>{t.copyLog}</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    onClick={handleResetChronicle}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-[#CFCBD8] hover:border-[#FF4D5A]/60 hover:text-white"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{t.reset}</span>
+                  </button>
+                  <button
+                    onClick={handleCopyChronicle}
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-[#CFCBD8] hover:border-[#FFC83D]/45 hover:text-white"
+                  >
+                    {copiedChronicle ? (
+                      <>
+                        <Check className="h-3 w-3 text-[#A8E038]" />
+                        <span>{t.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>{t.copyLog}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               )}
             </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-[#B5B0C4]">{t.chainRule}</p>
 
             {chronicle.length === 0 ? (
               <p className="mt-3 text-xs text-[#7E7896]">{t.chronicleEmpty}</p>
             ) : (
-              <div className="mt-3 max-h-[190px] space-y-2 overflow-y-auto pr-1">
-                {chronicle.map((rec, idx) => (
-                  <div
-                    key={rec.id}
-                    className="rounded-xl border border-white/10 bg-[#0B091D]/65 px-3 py-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between text-[#7E7896]">
-                      <span>
-                        #{chronicle.length - idx} • {rec.winner.constellation}
-                      </span>
-                      <span>{rec.timestamp}</span>
-                    </div>
-                    <p className="mt-0.5 font-medium text-[#FFF6D6]">
-                      {rec.winner.name}
-                      {rec.giftName && (
-                        <span className="text-[#FFC83D]"> • {rec.giftName}</span>
+              <div className="mt-3 max-h-[340px] space-y-2 overflow-y-auto pr-1">
+                {chronicle.map((rec, idx) => {
+                  const link = giftChain.find((l) => l.record.id === rec.id);
+                  return (
+                    <div
+                      key={rec.id}
+                      className="rounded-xl border border-white/10 bg-[#0B091D]/65 px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between text-[#7E7896]">
+                        <span>
+                          #{chronicle.length - idx} • {rec.winner.constellation}
+                        </span>
+                        <span>{rec.timestamp}</span>
+                      </div>
+                      <p className="mt-0.5 font-medium text-[#FFF6D6]">
+                        {rec.winner.name}
+                        {rec.giftName && (
+                          <span className="text-[#FFC83D]"> • {rec.giftName}</span>
+                        )}
+                      </p>
+                      {link && (
+                        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 border-t border-white/10 pt-1.5">
+                          <Gift className="h-3.5 w-3.5 text-[#FFC83D]" />
+                          {link.receivesFrom ? (
+                            <>
+                              <span className="text-[#CFCBD8]">{t.receivesFrom}</span>
+                              <strong className="text-sm font-semibold text-[#2BC4F3]">
+                                {link.receivesFrom.name}
+                              </strong>
+                              {link.closesLoop && (
+                                <span className="rounded-md bg-[#A8E038]/15 px-1.5 py-0.5 text-[10px] text-[#A8E038]">
+                                  {t.closesLoop}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-[#B5B0C4]">{t.waitingNext}</span>
+                          )}
+                        </p>
                       )}
-                    </p>
-                  </div>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -529,6 +592,7 @@ export function App() {
           {mode === 'astrolabe' ? (
             <AstrolabeStage
               participants={participants}
+              giftChain={giftChain}
               lang={lang}
               onDrawComplete={(rec) => setChronicle((prev) => [rec, ...prev])}
               onRemoveParticipant={handleRemoveParticipant}

@@ -5,6 +5,7 @@ import {
   Participant,
   LanguageMode,
   StageDrawRecord,
+  GiftChainLink,
   ORGANIZATIONS,
   generateProphecy,
 } from '../utils/fateEngine';
@@ -12,6 +13,7 @@ import { celestialAudio } from '../utils/audio';
 
 interface AstrolabeStageProps {
   participants: Participant[];
+  giftChain: GiftChainLink[];
   lang: LanguageMode;
   onDrawComplete: (record: StageDrawRecord) => void;
   onRemoveParticipant: (id: string) => void;
@@ -20,6 +22,7 @@ interface AstrolabeStageProps {
 
 export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
   participants,
+  giftChain,
   lang,
   onDrawComplete,
   onRemoveParticipant,
@@ -130,6 +133,8 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       revelation: 'ขอแสดงความยินดีกับผู้โชคดี!',
       resonance: 'ดัชนีความปัง',
       giftTag: 'ของขวัญประจำรอบ',
+      receivesFrom: 'ได้ของจาก',
+      firstDrawn: 'คนแรก! กดสุ่มต่อเพื่อดูว่าได้ของจากใคร',
       orgLabel: 'สังกัด',
       drawAgain: 'ปิดการ์ดและเตรียมสุ่มรอบถัดไป',
       fullscreenEnter: 'ขยายเต็มจอ',
@@ -147,6 +152,8 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       revelation: 'Congratulations to Our Lucky Winner!',
       resonance: 'Cheer Score',
       giftTag: 'Prize for This Round',
+      receivesFrom: 'gets the gift from',
+      firstDrawn: 'First up! Spin again to see whose gift they get',
       orgLabel: 'Organization',
       drawAgain: 'Dismiss & Prepare Next Round',
       fullscreenEnter: 'Fullscreen Wheel',
@@ -367,6 +374,16 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
     </div>
   );
 
+  // The new name settles whose gift the previous person gets, and the final
+  // draw also settles the last person's own gift (from the first person).
+  const drawnPos = latestResult
+    ? giftChain.findIndex((l) => l.record.id === latestResult.id)
+    : -1;
+  const settledLinks =
+    drawnPos < 0
+      ? []
+      : giftChain.slice(Math.max(0, drawnPos - 1), drawnPos + 1).filter((l) => l.receivesFrom);
+
   const winnerPopup =
     latestResult && typeof document !== 'undefined'
       ? createPortal(
@@ -413,6 +430,22 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
                   </p>
                 </div>
               </div>
+
+              {drawnPos >= 0 && (
+                <div className="mt-5 space-y-1.5 rounded-2xl border border-[#2BC4F3]/35 bg-[#2BC4F3]/10 px-4 py-3 text-base text-[#E2DFEB]">
+                  {settledLinks.length > 0 ? (
+                    settledLinks.map((l) => (
+                      <p key={l.record.id}>
+                        <strong className="text-white">{l.record.winner.name}</strong>{' '}
+                        {t.receivesFrom}{' '}
+                        <strong className="text-[#2BC4F3]">{l.receivesFrom?.name}</strong>
+                      </p>
+                    ))
+                  ) : (
+                    <p className="text-sm">{t.firstDrawn}</p>
+                  )}
+                </div>
+              )}
 
               {latestResult.giftName && (
                 <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#D4B08C]/40 bg-[#8E735B]/25 px-4 py-2 text-sm text-[#FFF6D6]">

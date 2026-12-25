@@ -82,6 +82,40 @@ export interface StageDrawRecord {
   prophecy: FateProphecy;
 }
 
+export interface GiftChainLink {
+  record: StageDrawRecord;
+  /** Whose gift this person receives; null while the next name is still to be drawn. */
+  receivesFrom: Participant | null;
+  /** True for the last person, who receives the first person's gift. */
+  closesLoop: boolean;
+}
+
+/**
+ * Each drawn person receives the gift of the person drawn right after them, and
+ * the last person receives the first person's gift once nobody is left to draw.
+ * `chronicle` is newest-first; the returned chain is in draw order.
+ */
+export function buildGiftChain(
+  chronicle: StageDrawRecord[],
+  participants: Participant[]
+): GiftChainLink[] {
+  const drawn = new Set<string>();
+  const order = [...chronicle].reverse().filter((rec) => {
+    if (drawn.has(rec.winner.id)) return false;
+    drawn.add(rec.winner.id);
+    return true;
+  });
+  const everyoneDrawn = participants.every((p) => drawn.has(p.id));
+
+  return order.map((record, i) => {
+    if (i < order.length - 1) {
+      return { record, receivesFrom: order[i + 1].winner, closesLoop: false };
+    }
+    const closesLoop = everyoneDrawn && order.length > 1;
+    return { record, receivesFrom: closesLoop ? order[0].winner : null, closesLoop };
+  });
+}
+
 export interface SecretSealPayload {
   g: string;
   r: string;
