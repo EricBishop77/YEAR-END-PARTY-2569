@@ -129,15 +129,15 @@ export const ConstellationMap: React.FC<ConstellationMapProps> = ({
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="text-center">
+      <div className="flex flex-col items-center gap-3 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#D4B08C]/45 bg-[#8E735B]/25 px-3.5 py-1 text-xs tracking-widest text-[#F5E6D3] uppercase">
           <Package className="h-3.5 w-3.5 text-[#FFC83D]" />
           <span>{t.badge}</span>
         </div>
-        <h2 className="font-ceremonial mt-2 text-2xl font-semibold text-gold-gradient sm:text-3xl">
+        <h2 className="font-ceremonial text-2xl font-semibold text-balance text-gold-gradient sm:text-3xl">
           {t.title}
         </h2>
-        <p className="mt-1 text-sm text-[#CFCBD8]">{t.subtitle}</p>
+        <p className="text-sm text-balance text-[#CFCBD8]">{t.subtitle}</p>
       </div>
 
       {/* Interactive Network Map */}
@@ -209,8 +209,10 @@ export const ConstellationMap: React.FC<ConstellationMapProps> = ({
         })}
 
         {participants.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-[#7E7896]">
-            ✦ Add members to visualize the Tri-Unity Exchange ✦
+          <div className="absolute inset-0 flex items-center justify-center text-center text-xs text-[#7E7896] sm:text-sm">
+            <span className="max-w-[34%] text-balance">
+              Add members to visualize the Tri-Unity Exchange
+            </span>
           </div>
         )}
       </div>
