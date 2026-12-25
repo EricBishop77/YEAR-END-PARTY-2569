@@ -141,7 +141,9 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       resonance: 'ดัชนีความปัง',
       giftTag: 'ของขวัญประจำรอบ',
       receivesFrom: 'ได้ของจาก',
-      firstDrawn: 'คนแรก! กดสุ่มต่อเพื่อดูว่าได้ของจากใคร',
+      firstDrawn: 'คนแรกที่ได้ออกมากดจับฉลาก! กดครั้งถัดไปเพื่อดูว่าได้ของจากใคร',
+      firstPressHint: 'กดครั้งแรก: หาคนแรกที่จะออกมากดจับฉลาก',
+      nextPressHint: (name: string) => `ตาของ ${name} ออกมากด: สุ่มเจอใคร ได้ของจากคนนั้น`,
       orgLabel: 'สังกัด',
       drawAgain: 'ปิดการ์ดและเตรียมสุ่มรอบถัดไป',
       fullscreenEnter: 'ขยายเต็มจอ',
@@ -160,13 +162,18 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       resonance: 'Cheer Score',
       giftTag: 'Prize for This Round',
       receivesFrom: 'gets the gift from',
-      firstDrawn: 'First up! Spin again to see whose gift they get',
+      firstDrawn: 'First up to come and draw! The next spin shows whose gift they get',
+      firstPressHint: 'First spin: picks who comes up to draw first',
+      nextPressHint: (name: string) => `${name}’s turn to spin: they get the gift of whoever comes up`,
       orgLabel: 'Organization',
       drawAgain: 'Dismiss & Prepare Next Round',
       fullscreenEnter: 'Fullscreen Wheel',
       fullscreenExit: 'Exit Fullscreen (Esc)',
     },
   }[lang];
+
+  const lastLink = giftChain[giftChain.length - 1];
+  const pressHint = !lastLink ? t.firstPressHint : t.nextPressHint(lastLink.record.winner.name);
 
   const stageContent = (
     <div
@@ -236,11 +243,17 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         </label>
       </div>
 
+      {participants.length > 0 && !lastLink?.closesLoop && (
+        <p className="rounded-full border border-[#FFC83D]/50 bg-[#1B0F44]/85 px-4 py-2 text-center text-sm font-medium text-balance text-[#FFE699]">
+          {pressHint}
+        </p>
+      )}
+
       {/* Tri-Unity Wheel Centerpiece */}
       <div
         className={`relative flex items-center justify-center transition-all ${
           isFullscreen
-            ? 'aspect-square w-full max-w-[420px] shrink-0 sm:w-[540px] sm:max-w-none'
+            ? 'aspect-square w-full max-w-[420px] shrink-0 sm:w-[clamp(300px,calc(100vh-385px),540px)] sm:max-w-none'
             : 'aspect-square w-full max-w-[370px] shrink-0 sm:w-[440px] sm:max-w-none'
         }`}
       >
