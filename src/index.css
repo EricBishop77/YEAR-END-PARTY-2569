@@ -9,11 +9,7 @@
 
   body {
     font-family: var(--font-sans-th);
-    background-color: #0b091d;
-    background-image:
-      radial-gradient(circle at 15% 15%, rgba(27, 20, 100, 0.55), transparent 48%),
-      radial-gradient(circle at 85% 20%, rgba(255, 77, 90, 0.14), transparent 42%),
-      radial-gradient(circle at 75% 85%, rgba(142, 115, 91, 0.22), transparent 48%);
+    background-color: #24104f;
     color: #faf6f0;
     overflow-x: hidden;
   }
@@ -42,7 +38,7 @@
 
 /* Tri-Unity Glass Card */
 .glass-observatory {
-  background: linear-gradient(145deg, rgba(20, 16, 56, 0.84), rgba(11, 9, 29, 0.92));
+  background: linear-gradient(145deg, rgba(38, 20, 88, 0.9), rgba(20, 11, 50, 0.94));
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 200, 61, 0.24);
@@ -52,10 +48,65 @@
 }
 
 .glass-observatory-subtle {
-  background: rgba(18, 15, 48, 0.68);
+  background: rgba(24, 14, 60, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(200, 157, 114, 0.22);
+}
+
+/* Dream Character Backdrop: comic-page rays, halftone dots and a hero city */
+.dream-backdrop {
+  background: linear-gradient(180deg, #2b1470 0%, #55208a 48%, #a8326f 82%, #e0604f 100%);
+}
+
+.dream-rays {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 108%,
+    rgba(255, 214, 102, 0.1) 0deg 5deg,
+    transparent 5deg 10deg
+  );
+}
+
+.dream-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 22%, transparent 24%);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, #000 100%);
+  mask-image: radial-gradient(ellipse at 50% 45%, transparent 35%, #000 100%);
+}
+
+.dream-map {
+  background:
+    radial-gradient(rgba(255, 200, 61, 0.13) 20%, transparent 22%) 0 0 / 16px 16px,
+    linear-gradient(145deg, rgba(74, 32, 128, 0.75), rgba(28, 15, 68, 0.92));
+}
+
+@keyframes dream-bob {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+.dream-bob {
+  transform-origin: 50% 100%;
+  animation: dream-bob 2.4s ease-in-out infinite;
+}
+
+.dream-bob:nth-child(2n) {
+  animation-delay: -0.8s;
+}
+
+.dream-bob:nth-child(3n) {
+  animation-delay: -1.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream-bob {
+    animation: none;
+  }
 }
 
 @keyframes spin-slow {

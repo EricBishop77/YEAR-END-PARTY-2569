@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, ArrowLeft, Gift, PackageOpen } from 'lucide-react';
 import { SecretSealPayload, LanguageMode } from '../utils/fateEngine';
+import { DreamLineup } from './DreamCharacters';
 import { celestialAudio } from '../utils/audio';
 
 interface SecretSealViewProps {
@@ -48,6 +49,7 @@ export const SecretSealView: React.FC<SecretSealViewProps> = ({
 
   return (
     <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <DreamLineup compact className="w-full max-w-lg" />
       <div className="glass-observatory w-full max-w-lg rounded-3xl p-7 text-center sm:p-9">
         {/* 3 Org Logos Crest */}
         <div className="mb-4 flex items-center justify-center gap-3">

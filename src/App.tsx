@@ -15,7 +15,9 @@ import {
   Gift,
   RotateCcw,
 } from 'lucide-react';
-import { StarfieldCanvas } from './components/StarfieldCanvas';
+import { ConfettiCanvas } from './components/ConfettiCanvas';
+import { DreamBackdrop } from './components/DreamBackdrop';
+import { DreamLineup } from './components/DreamCharacters';
 import { AstrolabeStage } from './components/AstrolabeStage';
 import { ConstellationMap } from './components/ConstellationMap';
 import { SecretSealView } from './components/SecretSealView';
@@ -190,8 +192,9 @@ export function App() {
 
   if (activeSeal) {
     return (
-      <div className="relative min-h-screen bg-[#0B091D]">
-        <StarfieldCanvas burstTrigger={burstTrigger} />
+      <div className="relative min-h-screen bg-[#24104F]">
+        <DreamBackdrop />
+        <ConfettiCanvas burstTrigger={burstTrigger} />
         <SecretSealView
           seal={activeSeal}
           lang={lang}
@@ -255,8 +258,9 @@ export function App() {
   }[lang];
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#0B091D] text-[#FAF6F0]">
-      <StarfieldCanvas burstTrigger={burstTrigger} />
+    <div className="relative min-h-screen overflow-x-clip bg-[#24104F] text-[#FAF6F0]">
+      <DreamBackdrop />
+      <ConfettiCanvas burstTrigger={burstTrigger} />
 
       {/* Top Tri-Unity Navigation with all 3 Organization Logos */}
       <header className="relative z-20 border-b border-[#FFC83D]/20 bg-[#0D0A24]/85 backdrop-blur-xl">
@@ -356,7 +360,9 @@ export function App() {
       </div>
 
       {/* Main Workspace */}
-      <main className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-7 sm:px-6 lg:grid-cols-12">
+      <main className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 pt-4 pb-7 sm:px-6 lg:grid-cols-12">
+        <DreamLineup className="-mb-6 lg:col-span-12" />
+
         {/* Left Sidebar: Member List & Org Tagging */}
         <aside className="flex flex-col gap-6 lg:col-span-4">
           <section className="glass-observatory rounded-3xl p-5">

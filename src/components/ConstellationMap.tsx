@@ -141,7 +141,7 @@ export const ConstellationMap: React.FC<ConstellationMapProps> = ({
       </div>
 
       {/* Interactive Network Map */}
-      <div className="glass-observatory relative h-[260px] w-full overflow-hidden rounded-3xl sm:h-[300px]">
+      <div className="glass-observatory dream-map relative h-[260px] w-full overflow-hidden rounded-3xl sm:h-[300px]">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full">
           <defs>
             <linearGradient id="triThread" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -150,9 +150,6 @@ export const ConstellationMap: React.FC<ConstellationMapProps> = ({
               <stop offset="100%" stopColor="#D4B08C" stopOpacity="0.9" />
             </linearGradient>
           </defs>
-
-          <circle cx="50" cy="50" r="22" fill="none" stroke="rgba(255,200,61,0.1)" strokeWidth="0.3" />
-          <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(110,123,255,0.14)" strokeWidth="0.3" />
 
           {exclusions.map((rule) => {
             const a = participants.find((p) => p.id === rule.aId);
@@ -209,8 +206,8 @@ export const ConstellationMap: React.FC<ConstellationMapProps> = ({
         })}
 
         {participants.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center text-center text-xs text-[#7E7896] sm:text-sm">
-            <span className="max-w-[34%] text-balance">
+          <div className="absolute inset-0 flex items-center justify-center text-center text-xs text-[#CFCBD8] sm:text-sm">
+            <span className="max-w-[60%] text-balance">
               Add members to visualize the Tri-Unity Exchange
             </span>
           </div>

@@ -1,17 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
-interface StarfieldCanvasProps {
+interface ConfettiCanvasProps {
   burstTrigger: number;
-}
-
-interface FloatingSpark {
-  x: number;
-  y: number;
-  r: number;
-  alpha: number;
-  speed: number;
-  phase: number;
-  color: string;
 }
 
 interface ConfettiParticle {
@@ -27,7 +17,7 @@ interface ConfettiParticle {
   rotSpeed: number;
 }
 
-export const StarfieldCanvas: React.FC<StarfieldCanvasProps> = ({ burstTrigger }) => {
+export const ConfettiCanvas: React.FC<ConfettiCanvasProps> = ({ burstTrigger }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<ConfettiParticle[]>([]);
 
@@ -65,8 +55,6 @@ export const StarfieldCanvas: React.FC<StarfieldCanvasProps> = ({ burstTrigger }
     if (!ctx) return;
 
     let animId = 0;
-    const sparks: FloatingSpark[] = [];
-    const sparkColors = ['#FFC83D', '#6E7BFF', '#D4B08C', '#2BC4F3', '#FF4D5A'];
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -75,35 +63,8 @@ export const StarfieldCanvas: React.FC<StarfieldCanvasProps> = ({ burstTrigger }
     resize();
     window.addEventListener('resize', resize);
 
-    for (let i = 0; i < 85; i++) {
-      sparks.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 1 + Math.random() * 2.8,
-        alpha: 0.12 + Math.random() * 0.42,
-        speed: 0.1 + Math.random() * 0.25,
-        phase: Math.random() * Math.PI * 2,
-        color: sparkColors[Math.floor(Math.random() * sparkColors.length)],
-      });
-    }
-
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (const s of sparks) {
-        s.phase += 0.022;
-        s.y -= s.speed;
-        if (s.y < -10) {
-          s.y = canvas.height + 10;
-          s.x = Math.random() * canvas.width;
-        }
-        const a = s.alpha * (0.6 + 0.4 * Math.sin(s.phase));
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = a;
-        ctx.fill();
-      }
 
       const active: ConfettiParticle[] = [];
       for (const p of particlesRef.current) {

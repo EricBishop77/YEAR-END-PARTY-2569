@@ -9,6 +9,7 @@ import {
   ORGANIZATIONS,
   generateProphecy,
 } from '../utils/fateEngine';
+import { DreamBackdrop } from './DreamBackdrop';
 import { celestialAudio } from '../utils/audio';
 
 interface AstrolabeStageProps {
@@ -19,6 +20,12 @@ interface AstrolabeStageProps {
   onRemoveParticipant: (id: string) => void;
   onTriggerBurst: () => void;
 }
+
+const COMIC_BURST = Array.from({ length: 32 }, (_, i) => {
+  const radius = i % 2 ? 96 : 128;
+  const angle = (i / 32) * Math.PI * 2;
+  return `${(200 + Math.cos(angle) * radius).toFixed(1)},${(200 + Math.sin(angle) * radius).toFixed(1)}`;
+}).join(' ');
 
 export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
   participants,
@@ -165,10 +172,12 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 overflow-y-auto bg-[#0B091D]/96 p-4 backdrop-blur-2xl sm:p-8'
+          ? 'fixed inset-0 isolate z-50 flex flex-col items-center justify-center gap-6 overflow-y-auto bg-[#24104F] p-4 sm:p-8'
           : 'relative flex flex-col items-center gap-6'
       }
     >
+      {isFullscreen && <DreamBackdrop className="-z-10" withCast />}
+
       {/* Top Bar: Badge + Fullscreen Toggle */}
       <div className={`flex w-full items-center justify-between gap-3 ${isFullscreen ? 'max-w-4xl' : ''}`}>
         <div className="w-24 hidden sm:block" />
@@ -197,7 +206,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
 
       {/* Header */}
       <div className="text-center">
-        <h2 className="font-ceremonial block text-2xl font-semibold text-gold-gradient sm:text-3xl">
+        <h2 className="font-ceremonial block text-2xl font-semibold text-balance text-gold-gradient sm:text-3xl">
           {t.title}
         </h2>
         <p className="mt-1 text-sm text-[#CFCBD8]">{t.subtitle}</p>
@@ -282,27 +291,20 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
           })}
         </svg>
 
-        {/* Inner Indigo Pack + Liberty Kraft Geometric Ring */}
+        {/* Comic Burst Behind the Button */}
         <svg
           viewBox="0 0 400 400"
           className={`pointer-events-none absolute inset-0 h-full w-full ${
             isSpinning ? 'animate-spin-reverse-fast' : 'animate-spin-reverse-slow'
           }`}
         >
-          <circle
-            cx="200"
-            cy="200"
-            r="128"
-            fill="none"
-            stroke="rgba(212, 176, 140, 0.35)"
-            strokeWidth="1.5"
-            strokeDasharray="10 6"
-          />
           <polygon
-            points="200,82 302,259 98,259"
-            fill="none"
-            stroke="rgba(110, 123, 255, 0.28)"
-            strokeWidth="1.2"
+            points={COMIC_BURST}
+            fill="rgba(255, 77, 90, 0.3)"
+            stroke="#FFC83D"
+            strokeOpacity="0.6"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
           />
         </svg>
 
@@ -458,7 +460,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
 
               <div className="mt-5 rounded-2xl border border-white/10 bg-[#0B091D]/75 p-4">
                 <p className="font-ceremonial text-sm font-medium text-[#FFC83D]">
-                  ✦ {lang === 'th' ? latestResult.prophecy.archetypeTh : latestResult.prophecy.archetypeEn} ✦
+                  {lang === 'th' ? latestResult.prophecy.archetypeTh : latestResult.prophecy.archetypeEn}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#E2DFEB]">
                   “{lang === 'th' ? latestResult.prophecy.prophecyTh : latestResult.prophecy.prophecyEn}”
