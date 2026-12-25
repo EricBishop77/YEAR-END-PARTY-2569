@@ -11,7 +11,7 @@ import {
 } from '../utils/fateEngine';
 import { DreamBackdrop } from './DreamBackdrop';
 import { DreamCharacter, DREAM_CAST, DREAM_NAMES } from './DreamCharacters';
-import { celestialAudio } from '../utils/audio';
+import { celestialAudio, DRUM_ROLL_HIT_MS } from '../utils/audio';
 
 interface AstrolabeStageProps {
   participants: Participant[];
@@ -71,8 +71,10 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
   };
 
   useEffect(() => {
+    void celestialAudio.preloadDrumRoll();
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      celestialAudio.stopDrumRoll();
     };
   }, []);
 
@@ -87,6 +89,17 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
     const castStart = Math.floor(Math.random() * DREAM_CAST.length);
     let currentStep = 0;
 
+    // Slowing rhythm, scaled so the reveal lands exactly on the drum roll's victory hit
+    const elapsedAt: number[] = [];
+    let total = 0;
+    for (let step = 1; step <= totalSteps; step++) {
+      total += 55 + Math.pow(step / totalSteps, 2.4) * 290;
+      elapsedAt.push(total);
+    }
+    const timeScale = DRUM_ROLL_HIT_MS / total;
+    const startedAt = performance.now();
+    celestialAudio.playDrumRoll();
+
     const tick = () => {
       const idx = (currentStep + winnerIdx) % participants.length;
       setHighlightedIdx(idx);
@@ -95,9 +108,8 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       currentStep++;
 
       if (currentStep <= totalSteps) {
-        const progress = currentStep / totalSteps;
-        const delay = 55 + Math.pow(progress, 2.4) * 290;
-        timerRef.current = window.setTimeout(tick, delay);
+        const dueAt = startedAt + elapsedAt[currentStep - 1] * timeScale;
+        timerRef.current = window.setTimeout(tick, Math.max(0, dueAt - performance.now()));
       } else {
         setHighlightedIdx(winnerIdx);
         setIsSpinning(false);
@@ -115,7 +127,8 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
           prophecy,
         };
 
-        celestialAudio.playGrandReveal();
+        // The recording carries its own fanfare; the synth chord only fills in without it
+        if (!celestialAudio.isDrumRollPlaying()) celestialAudio.playGrandReveal();
         onTriggerBurst();
         setLatestResult(record);
         onDrawComplete(record);

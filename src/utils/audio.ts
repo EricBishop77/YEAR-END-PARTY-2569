@@ -1,9 +1,16 @@
-// Procedural Web Audio API Celestial Synthesizer
-// Zero external audio files required — works offline & on Vercel seamlessly.
+// Procedural Web Audio API Celestial Synthesizer, plus one recorded drum roll for the draw.
+
+const DRUM_ROLL_URL = '/sounds/drum-roll.mp3';
+const DRUM_ROLL_VOLUME = 0.7;
+/** Where the roll ends and the victory hit lands in the recording. */
+export const DRUM_ROLL_HIT_MS = 4100;
 
 class CelestialAudioEngine {
   private ctx: AudioContext | null = null;
   private muted: boolean = false;
+  private drumRollBuffer: AudioBuffer | null = null;
+  private drumRollLoading = false;
+  private drumRollSource: AudioBufferSourceNode | null = null;
 
   private getContext(): AudioContext | null {
     if (this.muted || typeof window === 'undefined') return null;
@@ -21,10 +28,59 @@ class CelestialAudioEngine {
 
   public setMuted(muted: boolean) {
     this.muted = muted;
+    if (muted) this.stopDrumRoll();
   }
 
   public isMuted(): boolean {
     return this.muted;
+  }
+
+  /** Fetch and decode ahead of time so the roll starts the instant the button is pressed */
+  public async preloadDrumRoll() {
+    if (this.drumRollBuffer || this.drumRollLoading) return;
+    this.drumRollLoading = true;
+    try {
+      const response = await fetch(DRUM_ROLL_URL);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.arrayBuffer();
+      // An offline context can decode before any user gesture has unlocked audio
+      this.drumRollBuffer = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(data);
+    } catch (error) {
+      console.warn('Drum roll unavailable, using the synth reveal instead', error);
+    } finally {
+      this.drumRollLoading = false;
+    }
+  }
+
+  public playDrumRoll() {
+    this.stopDrumRoll();
+    const ctx = this.getContext();
+    if (!ctx) return;
+    if (!this.drumRollBuffer) {
+      void this.preloadDrumRoll();
+      return;
+    }
+
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    source.buffer = this.drumRollBuffer;
+    gain.gain.value = DRUM_ROLL_VOLUME;
+    source.connect(gain);
+    gain.connect(ctx.destination);
+    source.onended = () => {
+      if (this.drumRollSource === source) this.drumRollSource = null;
+    };
+    source.start();
+    this.drumRollSource = source;
+  }
+
+  public stopDrumRoll() {
+    this.drumRollSource?.stop();
+    this.drumRollSource = null;
+  }
+
+  public isDrumRollPlaying(): boolean {
+    return this.drumRollSource !== null;
   }
 
   /** Soft crystalline chime when inscribing a participant or clicking */
