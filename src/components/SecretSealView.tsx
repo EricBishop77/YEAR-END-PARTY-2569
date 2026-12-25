@@ -68,8 +68,8 @@ export const SecretSealView: React.FC<SecretSealViewProps> = ({
           />
         </div>
 
-        <p className="text-xs tracking-[0.2em] text-[#FFC83D] uppercase">{seal.ev}</p>
-        <h1 className="font-ceremonial mt-2 text-2xl font-bold text-gold-gradient sm:text-3xl">
+        <p className="mb-3 text-xs tracking-[0.2em] text-balance text-[#FFC83D] uppercase">{seal.ev}</p>
+        <h1 className="font-ceremonial text-2xl font-bold text-gold-gradient sm:text-3xl">
           {t.greeting}
         </h1>
 

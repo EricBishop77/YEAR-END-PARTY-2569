@@ -226,33 +226,33 @@ export function App() {
   }[lang];
 
   return (
-    <div className="relative min-h-screen bg-[#0B091D] text-[#FAF6F0]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#0B091D] text-[#FAF6F0]">
       <StarfieldCanvas burstTrigger={burstTrigger} />
 
       {/* Top Tri-Unity Navigation with all 3 Organization Logos */}
       <header className="relative z-20 border-b border-[#FFC83D]/20 bg-[#0D0A24]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           {/* 3-Logo Crest & Event Title */}
-          <div className="flex items-center gap-3.5">
-            <div className="flex items-center gap-1.5">
+          <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:gap-3.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <img
                 src="/logos/g-village.png"
                 alt="G Village Co-Creation Hub"
-                className="h-10 w-10 rounded-xl border-2 border-[#FFC83D]/70 bg-white object-contain p-0.5 shadow-md"
+                className="h-8 w-8 rounded-xl border-2 border-[#FFC83D]/70 sm:h-10 sm:w-10 bg-white object-contain p-0.5 shadow-md"
               />
               <img
                 src="/logos/wolf-crest.jpg"
                 alt="Security Pitch"
-                className="h-10 w-10 rounded-xl border-2 border-[#6E7BFF]/80 object-cover shadow-md"
+                className="h-8 w-8 rounded-xl border-2 border-[#6E7BFF]/80 sm:h-10 sm:w-10 object-cover shadow-md"
               />
               <img
                 src="/logos/liberty-box.jpg"
                 alt="Liberty Box"
-                className="h-10 w-10 rounded-xl border-2 border-[#D4B08C]/80 object-cover shadow-md"
+                className="h-8 w-8 rounded-xl border-2 border-[#D4B08C]/80 sm:h-10 sm:w-10 object-cover shadow-md"
               />
             </div>
 
-            <div>
+            <div className="min-w-0 flex-1 sm:flex-none">
               <div className="flex items-center gap-2">
                 <span className="font-display text-sm font-bold tracking-[0.14em] text-gold-gradient sm:text-base">
                   YEAR-END PARTY 2569
@@ -266,7 +266,7 @@ export function App() {
                 value={eventTitle}
                 onChange={(e) => setEventTitle(e.target.value)}
                 aria-label="Event Title"
-                className="mt-0.5 w-60 bg-transparent text-xs text-[#CFCBD8] focus:text-white focus:outline-none sm:w-80"
+                className="mt-0.5 w-full bg-transparent text-xs text-ellipsis text-[#CFCBD8] focus:text-white focus:outline-none sm:w-80"
               />
             </div>
           </div>
@@ -377,7 +377,7 @@ export function App() {
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder={t.placeholder}
-                  className="flex-1 rounded-xl border border-white/15 bg-[#0B091D]/80 px-3.5 py-2.5 text-sm text-[#FAF6F0] placeholder-[#7E7896] focus:border-[#FFC83D]/70 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#0B091D]/80 px-3.5 py-2.5 text-sm text-[#FAF6F0] placeholder-[#7E7896] focus:border-[#FFC83D]/70 focus:outline-none"
                 />
                 <button
                   type="submit"

@@ -224,8 +224,8 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
       <div
         className={`relative flex items-center justify-center transition-all ${
           isFullscreen
-            ? 'h-[420px] w-[420px] sm:h-[540px] sm:w-[540px]'
-            : 'h-[370px] w-[370px] sm:h-[440px] sm:w-[440px]'
+            ? 'aspect-square w-full max-w-[420px] shrink-0 sm:w-[540px] sm:max-w-none'
+            : 'aspect-square w-full max-w-[370px] shrink-0 sm:w-[440px] sm:max-w-none'
         }`}
       >
         {/* Multi-Org Spotlight Glow */}
