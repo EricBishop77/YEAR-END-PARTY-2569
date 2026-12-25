@@ -42,24 +42,62 @@ const SAMPLE_MEMBERS: Array<{ name: string; org: OrgId }> = [
   { name: 'ท็อป', org: 'liberty' },
 ];
 
+const STORAGE_KEYS = {
+  participants: 'yep_participants_v1',
+  exclusions: 'yep_exclusions_v1',
+  pairs: 'yep_pairs_v1',
+  chronicle: 'yep_chronicle_v1',
+  eventTitle: 'yep_event_title_v1',
+} as const;
+
+function loadLocal<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
 export function App() {
   const [lang, setLang] = useState<LanguageMode>('th');
   const [muted, setMuted] = useState(false);
   const [mode, setMode] = useState<ActiveMode>('astrolabe');
-  const [eventTitle, setEventTitle] = useState('เยียร์เอนด์ปาร์ตี้ 2569 — ธีม “คาแรคเตอร์ในฝัน”');
+  const [eventTitle, setEventTitle] = useState<string>(() =>
+    loadLocal(STORAGE_KEYS.eventTitle, 'เยียร์เอนด์ปาร์ตี้ 2569 — ธีม “คาแรคเตอร์ในฝัน”')
+  );
   const [participants, setParticipants] = useState<Participant[]>(() =>
-    SAMPLE_MEMBERS.map((m, idx) => createParticipant(m.name, idx, m.org))
+    loadLocal<Participant[]>(STORAGE_KEYS.participants, [])
   );
   const [selectedOrg, setSelectedOrg] = useState<OrgId>('gvillage');
-  const [exclusions, setExclusions] = useState<ExclusionRule[]>([]);
-  const [pairs, setPairs] = useState<FatePair[]>([]);
-  const [chronicle, setChronicle] = useState<StageDrawRecord[]>([]);
+  const [exclusions, setExclusions] = useState<ExclusionRule[]>(() =>
+    loadLocal<ExclusionRule[]>(STORAGE_KEYS.exclusions, [])
+  );
+  const [pairs, setPairs] = useState<FatePair[]>(() =>
+    loadLocal<FatePair[]>(STORAGE_KEYS.pairs, [])
+  );
+  const [chronicle, setChronicle] = useState<StageDrawRecord[]>(() =>
+    loadLocal<StageDrawRecord[]>(STORAGE_KEYS.chronicle, [])
+  );
   const [nameInput, setNameInput] = useState('');
   const [bulkMode, setBulkMode] = useState(false);
   const [bulkText, setBulkText] = useState('');
   const [burstTrigger, setBurstTrigger] = useState(0);
   const [copiedChronicle, setCopiedChronicle] = useState(false);
   const [activeSeal, setActiveSeal] = useState<SecretSealPayload | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.eventTitle, JSON.stringify(eventTitle));
+      localStorage.setItem(STORAGE_KEYS.participants, JSON.stringify(participants));
+      localStorage.setItem(STORAGE_KEYS.exclusions, JSON.stringify(exclusions));
+      localStorage.setItem(STORAGE_KEYS.pairs, JSON.stringify(pairs));
+      localStorage.setItem(STORAGE_KEYS.chronicle, JSON.stringify(chronicle));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [eventTitle, participants, exclusions, pairs, chronicle]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
