@@ -287,6 +287,35 @@
   animation: spin-reverse-slow 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Hand-spun angle, set by useWheelFling. The separate `rotate` property adds to
+   the keyframes' `transform`, so the idle spin and the drag combine. */
+.wheel-turn {
+  rotate: var(--wheel-drag, 0deg);
+}
+
+.wheel-turn-reverse {
+  rotate: calc(var(--wheel-drag, 0deg) * -1);
+}
+
+.dream-wheel {
+  /* Sideways swipes spin the wheel, vertical ones still scroll the page */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dream-wheel.is-grabbable {
+  cursor: grab;
+}
+
+.dream-wheel[data-dragging] {
+  cursor: grabbing;
+}
+
+.dream-wheel[data-dragging] :is(.wheel-turn, .wheel-turn-reverse) {
+  animation-play-state: paused;
+}
+
 .animate-pulse-aurora {
   animation: pulse-aurora 4.5s ease-in-out infinite;
 }

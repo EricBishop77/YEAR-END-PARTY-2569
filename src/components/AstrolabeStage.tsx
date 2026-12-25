@@ -12,6 +12,7 @@ import {
 import { DreamBackdrop } from './DreamBackdrop';
 import { DreamCharacter, DREAM_CAST, DREAM_NAMES } from './DreamCharacters';
 import { celestialAudio, DRUM_ROLL_HIT_MS } from '../utils/audio';
+import { useWheelFling } from '../utils/useWheelFling';
 
 interface AstrolabeStageProps {
   participants: Participant[];
@@ -44,6 +45,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
   const [castIdx, setCastIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const { wheelRef, wheelHandlers } = useWheelFling(isSpinning);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -268,7 +270,11 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
 
       {/* Tri-Unity Wheel Centerpiece */}
       <div
-        className={`relative flex items-center justify-center transition-all ${
+        ref={wheelRef}
+        {...wheelHandlers}
+        className={`dream-wheel relative flex items-center justify-center rounded-full transition-all ${
+          isSpinning ? '' : 'is-grabbable'
+        } ${
           isFullscreen
             ? 'aspect-square w-full max-w-[420px] shrink-0 sm:w-[clamp(300px,calc(100vh-385px),540px)] sm:max-w-none'
             : 'aspect-square w-full max-w-[370px] shrink-0 sm:w-[440px] sm:max-w-none'
@@ -284,7 +290,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         {/* Outer G Village Festival Color Ring */}
         <svg
           viewBox="0 0 400 400"
-          className={`pointer-events-none absolute inset-0 h-full w-full ${
+          className={`wheel-turn pointer-events-none absolute inset-0 h-full w-full ${
             isSpinning ? 'animate-spin-fast' : 'animate-spin-slow'
           }`}
         >
@@ -324,7 +330,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
         {/* Comic Burst Behind the Button */}
         <svg
           viewBox="0 0 400 400"
-          className={`pointer-events-none absolute inset-0 h-full w-full ${
+          className={`wheel-turn-reverse pointer-events-none absolute inset-0 h-full w-full ${
             isSpinning ? 'animate-spin-reverse-fast' : 'animate-spin-reverse-slow'
           }`}
         >
@@ -340,7 +346,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
 
         {/* Orbiting Guest Badges Synced with Wheel */}
         <div
-          className={`pointer-events-none absolute inset-0 ${
+          className={`wheel-turn pointer-events-none absolute inset-0 ${
             isSpinning ? 'animate-spin-fast' : 'animate-spin-slow'
           }`}
         >
@@ -361,7 +367,7 @@ export const AstrolabeStage: React.FC<AstrolabeStageProps> = ({
                 }`}
               >
                 <div
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap backdrop-blur-md transition-colors ${
+                  className={`wheel-turn-reverse flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap backdrop-blur-md transition-colors ${
                     isSpinning ? 'animate-counter-spin-fast' : 'animate-counter-spin-slow'
                   } ${
                     isActive
